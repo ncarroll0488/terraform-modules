@@ -3,7 +3,7 @@ data "aws_iam_policy_document" "events_trust" {
     actions = ["sts:AssumeRole"]
 
     principals {
-      type        = "Service"
+      type = "Service"
       identifiers = [
         "events.amazonaws.com",
         "scheduler.amazonaws.com"
@@ -40,16 +40,6 @@ data "aws_iam_policy_document" "events_policy" {
         test     = "ArnEquals"
         variable = "ecs:cluster"
         values   = toset(var.ecs_cluster_arns)
-      }
-    }
-
-    // VPC restriction
-    dynamic "condition" {
-      for_each = length(var.vpc_ids) > 0 ? ["a"] : []
-      content {
-        test     = "StringEquals"
-        variable = "aws:SourceVpc"
-        values   = toset(var.vpc_ids)
       }
     }
   }
